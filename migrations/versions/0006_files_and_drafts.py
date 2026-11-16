@@ -22,6 +22,8 @@ def upgrade() -> None:
     submission_columns = {
         column["name"] for column in inspector.get_columns("submissions")
     }
+    existing_tables = set(inspector.get_table_names())
+
     if "description" in assignment_columns:
         op.alter_column("assignments", "description", nullable=True)
     if "storage_key" in submission_columns:
