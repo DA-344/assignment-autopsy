@@ -950,3 +950,12 @@ msgstr "Your submission"
 
 msgid "Sin entregar"
 msgstr "Not submitted"
+
+msgid "Desactivar"
+msgstr "Disable"
+
+msgid "Verificación en dos pasos desactivada"
+msgstr "Two-step verification disabled"
+
+msgid "La verificación en dos pasos no está activa"
+msgstr "Two-step verification is not enabled"

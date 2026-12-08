@@ -174,7 +174,14 @@
 							<div class="setting-row">
 								<div class="setting-label">Autenticación de varios factores</div>
 								<div class="setting-value" data-totp-status>{% if me.totp_secret_encrypted %}Habilitado{% else %}Deshabilitado{% endif %}</div>
-								{% if not me.totp_secret_encrypted %}<button type="button" class="button" data-totp-enable>Activar</button>{% endif %}
+								<button type="button" class="button" data-totp-enable {% if me.totp_secret_encrypted %}hidden{% endif %}>Activar</button>
+								<button type="button" class="button danger-outline" data-edit-toggle data-edit-label="{{ _(request, 'Desactivar') }}" data-totp-disable-toggle {% if not me.totp_secret_encrypted %}hidden{% endif %}>Desactivar</button>
+								<form class="setting-edit" method="post" action="/profile/totp/disable" data-json-form="totp-disable" hidden>
+									<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+									<label>Código TOTP o recuperación<input name="code" autocomplete="one-time-code" inputmode="text" maxlength="32" required></label>
+									<p class="form-error" hidden></p>
+									<div class="setting-actions"><button type="button" class="button secondary" data-edit-cancel>Cancelar</button><button class="danger-button">Desactivar</button></div>
+								</form>
 								<div class="totp-panel" data-totp-panel hidden>
 									<p>Escanea el código QR con tu app de autenticación o introduce la clave manualmente.</p>
 									<div class="totp-qr" data-totp-qr hidden></div>

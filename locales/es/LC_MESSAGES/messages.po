@@ -950,3 +950,12 @@ msgstr "Tu entrega"
 
 msgid "Sin entregar"
 msgstr "Sin entregar"
+
+msgid "Desactivar"
+msgstr "Desactivar"
+
+msgid "Verificación en dos pasos desactivada"
+msgstr "Verificación en dos pasos desactivada"
+
+msgid "La verificación en dos pasos no está activa"
+msgstr "La verificación en dos pasos no está activa"

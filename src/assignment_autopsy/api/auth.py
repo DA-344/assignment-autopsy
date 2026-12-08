@@ -374,6 +374,32 @@ async def enable_totp(
     )
 
 
+@router.post("/profile/totp/disable")
+async def disable_totp(
+    request: Request,
+    user: CurrentUser,
+    session: DBSession,
+    code: str = Form(),
+    csrf_token: str = Form(),
+):
+    """Turn two-step verification off; proving possession (TOTP or recovery code) is required."""
+    require_csrf(request, csrf_token)
+    if not user.totp_secret_encrypted:
+        return json_result(
+            False, 409, error="La verificación en dos pasos no está activa"
+        )
+    code = code.strip()
+    valid = verify_totp(
+        user.totp_secret_encrypted, code, settings.app_secret_key
+    ) or hash_recovery_code(code) in (user.recovery_code_hashes or [])
+    if not valid:
+        return json_result(False, 422, error="Código inválido")
+    user.totp_secret_encrypted = None
+    user.recovery_code_hashes = []
+    await session.commit()
+    return json_result(True)
+
+
 @router.get("/auth/google")
 async def google_login(request: Request, next: str | None = None):
     if not (

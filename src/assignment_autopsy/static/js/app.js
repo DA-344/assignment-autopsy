@@ -320,20 +320,22 @@ if (settingsModal) {
 	openFromHash();
 	window.addEventListener("hashchange", openFromHash);
 
-	/* Inline editing rows */
+	/* Inline editing rows. A toggle may carry its own resting label (data-edit-label). */
+	const editLabel = (toggle) => toggle?.dataset.editLabel || t("Editar");
 	document.addEventListener("click", (event) => {
 		const toggle = event.target.closest("[data-edit-toggle]");
 		if (toggle) {
 			const form = toggle.closest(".setting-row").querySelector(".setting-edit");
 			form.hidden = !form.hidden;
-			toggle.textContent = t(form.hidden ? "Editar" : "Cancelar");
+			toggle.textContent = form.hidden ? editLabel(toggle) : t("Cancelar");
 			if (!form.hidden) form.querySelector("input:not([type=hidden])")?.focus();
 		}
 		const cancel = event.target.closest("[data-edit-cancel]");
 		if (cancel) {
 			const row = cancel.closest(".setting-row");
 			row.querySelector(".setting-edit").hidden = true;
-			row.querySelector("[data-edit-toggle]").textContent = t("Editar");
+			const rowToggle = row.querySelector("[data-edit-toggle]");
+			if (rowToggle) rowToggle.textContent = editLabel(rowToggle);
 		}
 		const email = event.target.closest("[data-email-toggle]");
 		if (email) {
@@ -354,10 +356,23 @@ if (settingsModal) {
 			toast(t("Nombre de usuario actualizado"), "success");
 		},
 		password: (form) => { form.reset(); closeRowEditor(form); toast(t("Contraseña actualizada"), "success"); },
+		"totp-disable": (form) => {
+			form.reset();
+			closeRowEditor(form);
+			settingsModal.querySelector("[data-totp-status]").textContent = t("Deshabilitado");
+			settingsModal.querySelector("[data-totp-disable-toggle]").hidden = true;
+			settingsModal.querySelector("[data-totp-enable]").hidden = false;
+			const panel = settingsModal.querySelector("[data-totp-panel]");
+			panel.hidden = true;
+			panel.querySelector("[data-totp-qr]").replaceChildren();
+			panel.querySelector("[data-recovery-list]").replaceChildren();
+			toast(t("Verificación en dos pasos desactivada"), "success");
+		},
 	};
 	function closeRowEditor(form) {
 		form.hidden = true;
-		form.closest(".setting-row").querySelector("[data-edit-toggle]").textContent = t("Editar");
+		const toggle = form.closest(".setting-row").querySelector("[data-edit-toggle]");
+		if (toggle) toggle.textContent = editLabel(toggle);
 	}
 	document.addEventListener("submit", async (event) => {
 		const form = event.target.closest("[data-json-form]");
@@ -388,7 +403,9 @@ if (settingsModal) {
 		panel.querySelector("[data-recovery-list]").replaceChildren(...data.recovery_codes.map((code) => { const li = document.createElement("li"); const c = document.createElement("code"); c.dataset.recoveryCode = ""; c.textContent = code; li.append(c); return li; }));
 		panel.hidden = false;
 		settingsModal.querySelector("[data-totp-status]").textContent = t("Habilitado");
-		button.remove();
+		setButtonLoading(button, false);
+		button.hidden = true;
+		settingsModal.querySelector("[data-totp-disable-toggle]").hidden = false;
 	});
 	document.addEventListener("click", (event) => {
 		const button = event.target.closest("[data-download-recovery]");

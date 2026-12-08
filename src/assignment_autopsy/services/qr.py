@@ -37,6 +37,6 @@ def qr_svg(data: str) -> str | None:
         return None
     buffer = BytesIO()
     segno.make(data, error="m").save(
-        buffer, kind="svg", scale=5, border=2, xmldecl=False, nl=False
+        buffer, kind="svg", scale=5, border=2, xmldecl=False, nl=False, omitsize=True
     )
     return buffer.getvalue().decode()
