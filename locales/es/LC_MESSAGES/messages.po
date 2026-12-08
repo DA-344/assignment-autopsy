@@ -926,3 +926,27 @@ msgstr "Acerca el cursor al borde de una fila o columna: aparecerá un "
 
 msgid " para insertar justo ahí, como en una tabla de Word."
 msgstr " para insertar justo ahí, como en una tabla de Word."
+
+msgid "Ajustes de usuario"
+msgstr "Ajustes de usuario"
+
+msgid "Ruta"
+msgstr "Ruta"
+
+msgid "Profesores"
+msgstr "Profesores"
+
+msgid "Alumnos"
+msgstr "Alumnos"
+
+msgid "Información básica"
+msgstr "Información básica"
+
+msgid "Opciones de entrega"
+msgstr "Opciones de entrega"
+
+msgid "Tu entrega"
+msgstr "Tu entrega"
+
+msgid "Sin entregar"
+msgstr "Sin entregar"

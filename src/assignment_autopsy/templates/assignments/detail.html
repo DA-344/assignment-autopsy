@@ -1,58 +1,119 @@
 {% extends 'base.html' %}
+{% from 'components/icons.html' import icon %}
 {% block breadcrumb %}{{ assignment.title }}{% endblock %}
 {% block content %}
-<article class="card">
-  <h1>{{ assignment.title }}</h1>
-  {% if member_role and member_role.value == 'teacher' %}<div class="workspace-actions"><a class="button secondary" href="/assignments/{{ assignment.id }}/edit">Editar tarea</a><form method="post" action="/assignments/{{ assignment.id }}/delete" onsubmit='return confirm({{ _(request, "¿Eliminar esta tarea y sus entregas?")|tojson }});'><input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}"><button class="danger-button">Eliminar</button></form></div>{% endif %}
-  {% if assignment.description %}<p>{{ assignment.description }}</p>{% endif %}
-  {% if references %}
-  <h2>Archivos de referencia</h2>
-  <ul class="reference-list">
-    {% for reference in references %}
-    <li><a href="/files/{{ reference.id }}/preview" target="_blank">{{ reference.original_filename }}</a>{% if reference.view_once %}<span class="badge">Vista única</span>{% endif %}{% if reference.use_for_ai %}<span class="badge">Contexto IA</span>{% endif %}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-  {% if assignment.due_at %}<div class="meta-list"><span><span aria-hidden="true">Entrega</span>: {{ assignment.due_at }}</span>{% if assignment.allow_resubmit %}<span class="badge">Se permite volver a entregar</span>{% endif %}</div>{% endif %}
-  {% if assignment.chat_enabled %}<p class="badge">Chat de tarea activado</p>{% endif %}
-  <h2>Requisitos</h2>
-  <ul>{% for requirement in assignment.requirements %}<li>{{ requirement.text }}</li>{% else %}<li>Sin requisitos específicos.</li>{% endfor %}</ul>
-  <h2>Rúbrica</h2>
-  {% if rubric %}
-  <p><span aria-hidden="true">Tipo</span>: {% if rubric.type.value == 'points' %}<span>Puntos</span>{% else %}<span>Niveles</span>{% endif %}</p>
-  <div class="rubric-grid-wrap"><table class="rubric-grid rubric-readonly"><thead><tr><th>Criterio</th>{% if rubric.type.value == 'points' %}<th>Puntos</th>{% else %}{% for level in levels %}<th>{{ level.label }}</th>{% endfor %}{% endif %}</tr></thead><tbody>
-  {% for criterion in criteria %}<tr><th>{{ criterion.label }}</th>{% if rubric.type.value == 'points' %}<td>{{ criterion.max_points or '-' }}</td>{% else %}{% for level in levels %}<td>{{ cell_descriptions.get((criterion.id|string, level.id|string), 'Sin descripción') }}</td>{% endfor %}{% endif %}</tr>{% endfor %}
-  </tbody></table></div>
-  {% else %}<p class="empty-state">Esta tarea no utiliza rúbrica.</p>{% endif %}
-  {% if member_role and member_role.value == 'student' %}{% if submission and submission.state.value == 'submitted' %}<a class="button" href="/submissions/{{ submission.id }}">Ver entrega</a>{% elif submission %}<a class="button" href="/assignments/{{ assignment.id }}/submit">Editar entrega</a>{% else %}<a class="button" href="/assignments/{{ assignment.id }}/submit">Preparar entrega</a>{% endif %}{% endif %}
-  {% if member_role and member_role.value == 'teacher' %}
-  <section class="card teacher-submissions">
-    <div class="panel-title"><h2>Entregas para corregir</h2><span>{{ submissions|length }}</span></div>
-    {% if submissions %}
-    <table class="sortable-table" data-sortable-table>
-      <thead><tr>
-        <th data-sort-key="first_name" data-sort-type="text">Nombre <button type="button" class="sort-button" data-sort-button>⇅</button></th>
-        <th data-sort-key="last_name" data-sort-type="text">Apellidos <button type="button" class="sort-button" data-sort-button>⇅</button></th>
-        <th data-sort-key="username" data-sort-type="text">Usuario <button type="button" class="sort-button" data-sort-button>⇅</button></th>
-        <th data-sort-key="date" data-sort-type="number">Fecha de entrega <button type="button" class="sort-button" data-sort-button>⇅</button></th>
-        <th data-sort-key="grade" data-sort-type="number">Nota IA <button type="button" class="sort-button" data-sort-button>⇅</button></th>
-        <th></th>
-      </tr></thead>
-      <tbody>
-        {% for item in submissions %}
-        <tr data-first_name="{{ item.student.first_name|lower }}" data-last_name="{{ item.student.last_name|lower }}" data-username="{{ item.student.username|lower }}" data-date="{{ item.submission.created_at.timestamp() }}" data-grade="{{ (item.ai_grade[0] / item.ai_grade[1] * 100) if item.ai_grade else -1 }}">
-          <td>{{ item.student.first_name }}</td>
-          <td>{{ item.student.last_name }}</td>
-          <td>{{ item.student.username }}</td>
-          <td>{{ item.submission.created_at }}</td>
-          <td>{% if item.ai_grade %}{{ item.ai_grade[0] }} / {{ item.ai_grade[1] }}{% else %}—{% endif %}</td>
-          <td><a class="button secondary" href="/submissions/{{ item.submission.id }}">Corregir</a></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}<p class="muted">Todavía no hay entregas enviadas.</p>{% endif %}
-  </section>
-  {% endif %}
-</article>
+{% set is_teacher = member_role and member_role.value == 'teacher' %}
+{% set is_student = member_role and member_role.value == 'student' %}
+<header class="page-header">
+	<div class="page-header-main">
+		<h1>{{ assignment.title }}</h1>
+		<div class="meta-list">
+			{% if assignment.due_at %}<span class="chip">{{ icon('calendar', 14) }}<span><span aria-hidden="true">Entrega</span>: {{ assignment.due_at.strftime('%d/%m/%Y %H:%M') }}</span></span>{% endif %}
+			{% if assignment.allow_resubmit %}<span class="chip">{{ icon('repeat', 14) }}<span>Se permite volver a entregar</span></span>{% endif %}
+			{% if assignment.chat_enabled %}<span class="chip">{{ icon('chat', 14) }}<span>Chat de tarea activado</span></span>{% endif %}
+			{% if rubric %}<span class="chip">{{ icon('clipboard', 14) }}{% if rubric.type.value == 'points' %}<span>Puntos</span>{% else %}<span>Niveles</span>{% endif %}</span>{% endif %}
+		</div>
+	</div>
+	{% if is_teacher %}
+	<div class="workspace-actions">
+		<a class="button secondary" href="/assignments/{{ assignment.id }}/edit">{{ icon('edit', 16) }}<span>Editar tarea</span></a>
+		<form method="post" action="/assignments/{{ assignment.id }}/delete" onsubmit='return confirm({{ _(request, "¿Eliminar esta tarea y sus entregas?")|tojson }});'><input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}"><button class="button danger-outline">{{ icon('trash', 16) }}<span>Eliminar</span></button></form>
+	</div>
+	{% endif %}
+</header>
+
+<div class="split-layout">
+	<div class="stack">
+		{% if assignment.description %}
+		<section class="card">
+			<h2>Descripción</h2>
+			<div class="prose">{{ assignment.description }}</div>
+		</section>
+		{% endif %}
+
+		<section class="card">
+			<h2>Requisitos</h2>
+			<ul class="check-list">{% for requirement in assignment.requirements %}<li>{{ icon('check', 16) }}<span>{{ requirement.text }}</span></li>{% else %}<li class="is-empty">Sin requisitos específicos.</li>{% endfor %}</ul>
+		</section>
+
+		<section class="card">
+			<h2>Rúbrica</h2>
+			{% if rubric %}
+			<div class="rubric-grid-wrap"><table class="rubric-grid rubric-readonly"><thead><tr><th>Criterio</th>{% if rubric.type.value == 'points' %}<th>Puntos</th>{% else %}{% for level in levels %}<th>{{ level.label }}</th>{% endfor %}{% endif %}</tr></thead><tbody>
+			{% for criterion in criteria %}<tr><th>{{ criterion.label }}</th>{% if rubric.type.value == 'points' %}<td>{{ criterion.max_points or '-' }}</td>{% else %}{% for level in levels %}<td>{{ cell_descriptions.get((criterion.id|string, level.id|string), 'Sin descripción') }}</td>{% endfor %}{% endif %}</tr>{% endfor %}
+			</tbody></table></div>
+			{% else %}<p class="muted" style="margin:0">Esta tarea no utiliza rúbrica.</p>{% endif %}
+		</section>
+	</div>
+
+	<aside class="side-panel">
+		{% if is_student %}
+		<section class="card cta-card">
+			<h2>Tu entrega</h2>
+			{% if submission and submission.state.value == 'submitted' %}
+			<div class="status-line"><span class="dot ok"></span><span>Enviada</span></div>
+			<a class="button" href="/submissions/{{ submission.id }}">{{ icon('eye', 16) }}<span>Ver entrega</span></a>
+			{% elif submission %}
+			<div class="status-line"><span class="dot warn"></span><span>Borrador</span></div>
+			<a class="button" href="/assignments/{{ assignment.id }}/submit">{{ icon('edit', 16) }}<span>Editar entrega</span></a>
+			{% else %}
+			<div class="status-line"><span class="dot"></span><span>Sin entregar</span></div>
+			<a class="button" href="/assignments/{{ assignment.id }}/submit">{{ icon('upload', 16) }}<span>Preparar entrega</span></a>
+			{% endif %}
+		</section>
+		{% endif %}
+
+		{% if is_teacher %}
+		<section class="card">
+			<dl class="kv">
+				<div><dt>Entregas para corregir</dt><dd>{{ submissions|length }}</dd></div>
+				{% if assignment.due_at %}<div><dt>Fecha de entrega</dt><dd>{{ assignment.due_at.strftime('%d/%m/%Y %H:%M') }}</dd></div>{% endif %}
+			</dl>
+		</section>
+		{% endif %}
+
+		<section class="card">
+			<div class="card-head"><h2>Archivos de referencia</h2><span class="count">{{ references|length }}</span></div>
+			{% if references %}
+			<ul class="reference-list">
+				{% for reference in references %}
+				<li><a class="file-row" href="/files/{{ reference.id }}/preview" target="_blank" rel="noopener"><span class="file-icon">{{ icon('file', 18) }}</span><span><strong>{{ reference.original_filename }}</strong><small>{% if reference.view_once %}<span class="badge">Vista única</span>{% endif %}{% if reference.use_for_ai %}<span class="badge">Contexto IA</span>{% endif %}</small></span><span class="file-row-open">{{ icon('external', 16) }}</span></a></li>
+				{% endfor %}
+			</ul>
+			{% else %}<p class="muted" style="margin:0">Todavía no hay archivos de referencia.</p>{% endif %}
+		</section>
+	</aside>
+</div>
+
+{% if is_teacher %}
+<section class="teacher-submissions" style="margin-top:8px">
+	<div class="section-heading"><h2>Entregas para corregir</h2><span class="count">{{ submissions|length }}</span></div>
+	{% if submissions %}
+	<div class="table-wrap">
+		<table class="sortable-table" data-sortable-table>
+			<thead><tr>
+				<th data-sort-key="first_name" data-sort-type="text">Nombre <button type="button" class="sort-button" data-sort-button>⇅</button></th>
+				<th data-sort-key="last_name" data-sort-type="text">Apellidos <button type="button" class="sort-button" data-sort-button>⇅</button></th>
+				<th data-sort-key="username" data-sort-type="text">Usuario <button type="button" class="sort-button" data-sort-button>⇅</button></th>
+				<th data-sort-key="date" data-sort-type="number">Fecha de entrega <button type="button" class="sort-button" data-sort-button>⇅</button></th>
+				<th data-sort-key="grade" data-sort-type="number">Nota IA <button type="button" class="sort-button" data-sort-button>⇅</button></th>
+				<th></th>
+			</tr></thead>
+			<tbody>
+				{% for item in submissions %}
+				<tr data-first_name="{{ item.student.first_name|lower }}" data-last_name="{{ item.student.last_name|lower }}" data-username="{{ item.student.username|lower }}" data-date="{{ item.submission.created_at.timestamp() }}" data-grade="{{ (item.ai_grade[0] / item.ai_grade[1] * 100) if item.ai_grade else -1 }}">
+					<td><span class="user-cell"><span class="avatar sm"><span class="avatar-face">{% if item.student.avatar_key %}<img src="/avatars/user/{{ item.student.id }}?v={{ item.student.avatar_key }}" alt="">{% else %}{{ (item.student.username or item.student.first_name)[:1]|upper }}{% endif %}</span></span><strong>{{ item.student.first_name }}</strong></span></td>
+					<td>{{ item.student.last_name }}</td>
+					<td class="muted">{{ item.student.username }}</td>
+					<td>{{ item.submission.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+					<td>{% if item.ai_grade %}<span class="chip">{{ item.ai_grade[0] }} / {{ item.ai_grade[1] }}</span>{% else %}<span class="faint">—</span>{% endif %}</td>
+					<td><a class="button small secondary" href="/submissions/{{ item.submission.id }}">Corregir</a></td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% else %}<div class="card empty-state">{{ icon('clipboard', 40) }}<strong>Todavía no hay entregas enviadas.</strong></div>{% endif %}
+</section>
+{% endif %}
 {% endblock %}

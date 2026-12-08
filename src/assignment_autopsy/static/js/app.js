@@ -327,7 +327,7 @@ if (settingsModal) {
 			const form = toggle.closest(".setting-row").querySelector(".setting-edit");
 			form.hidden = !form.hidden;
 			toggle.textContent = t(form.hidden ? "Editar" : "Cancelar");
-			if (!form.hidden) form.querySelector("input")?.focus();
+			if (!form.hidden) form.querySelector("input:not([type=hidden])")?.focus();
 		}
 		const cancel = event.target.closest("[data-edit-cancel]");
 		if (cancel) {
@@ -642,10 +642,17 @@ document.querySelectorAll("[data-avatar-picker]").forEach((picker) => {
    ========================================================================== */
 const rubricToggle = document.querySelector("[data-rubric-toggle]");
 const rubricPanel = document.querySelector("[data-rubric-panel]");
+/* The first criterion is only mandatory while the rubric is switched on: a `required`
+   field inside the hidden panel would otherwise silently block the whole form. */
+const syncRubricRequired = () => {
+	document.querySelector("[data-rubric-grid] input[name='criterion_label']")?.toggleAttribute("required", !!rubricToggle?.checked);
+};
 rubricToggle?.addEventListener("change", () => {
 	if (rubricPanel) rubricPanel.hidden = !rubricToggle.checked;
+	syncRubricRequired();
 	scheduleRubricInsertLayout();
 });
+syncRubricRequired();
 
 const rubricGrid = document.querySelector("[data-rubric-grid]");
 const rubricType = document.querySelector("[data-rubric-type]");

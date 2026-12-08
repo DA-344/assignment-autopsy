@@ -1,1 +1,11 @@
-{% extends 'base.html' %}{% block breadcrumb %}Tareas{% endblock %}{% block content %}<div class="workspace-hero"><div><div class="page-kicker">{{ group.name }}</div><h1>Tareas</h1><p class="page-subtitle">Sigue el ritmo del curso y encuentra cada entrega rápidamente.</p></div></div><div class="assignment-stack">{% for a in assignments %}<a class="card assignment-card" href="/assignments/{{a.id}}"><div><span class="badge">TAREA</span><h3>{{a.title}}</h3><p>{{a.description or 'Sin descripción.'}}</p></div><span class="assignment-arrow">→</span></a>{% else %}<div class="card empty-state"><strong>No hay tareas publicadas</strong>Vuelve más tarde para consultar nuevas actividades.</div>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% from 'components/icons.html' import icon %}
+{% block breadcrumb %}Tareas{% endblock %}
+{% block content %}
+<header class="page-header"><div class="page-header-main"><div class="page-kicker">{{ group.name }}</div><h1>Tareas</h1><p>Sigue el ritmo del curso y encuentra cada entrega rápidamente.</p></div></header>
+{% if assignments %}
+<div class="assignment-list">{% for a in assignments %}<a class="assignment-row" href="/assignments/{{ a.id }}"><span class="assignment-row-icon">{{ icon('hash', 20) }}</span><span class="assignment-row-main"><strong>{{ a.title }}</strong><small>{{ a.description or 'Sin descripción.' }}</small></span><span class="assignment-row-meta">{{ icon('chevron-right', 18) }}</span></a>{% endfor %}</div>
+{% else %}
+<div class="card empty-state">{{ icon('clipboard', 40) }}<strong>No hay tareas publicadas</strong>Vuelve más tarde para consultar nuevas actividades.</div>
+{% endif %}
+{% endblock %}

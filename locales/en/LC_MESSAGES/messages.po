@@ -926,3 +926,27 @@ msgstr "Move the cursor to a row or column edge: a "
 
 msgid " para insertar justo ahí, como en una tabla de Word."
 msgstr " will appear to insert right there, like in a Word table."
+
+msgid "Ajustes de usuario"
+msgstr "User settings"
+
+msgid "Ruta"
+msgstr "Breadcrumb"
+
+msgid "Profesores"
+msgstr "Teachers"
+
+msgid "Alumnos"
+msgstr "Students"
+
+msgid "Información básica"
+msgstr "Basic information"
+
+msgid "Opciones de entrega"
+msgstr "Submission options"
+
+msgid "Tu entrega"
+msgstr "Your submission"
+
+msgid "Sin entregar"
+msgstr "Not submitted"
